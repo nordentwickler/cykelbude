@@ -19,7 +19,7 @@ use yii\web\Response;
  */
 class FormsController extends Controller
 {
-    protected array|bool|int $allowAnonymous = true;
+    protected array|bool|int $allowAnonymous = ['submit'];
 
     public function actionSubmit(): ?Response
     {
@@ -67,6 +67,83 @@ class FormsController extends Controller
         return $this->succeed($def);
     }
 
+    /**
+     * Downloads the stored submissions of one form as CSV, one column per field:
+     * /actions/site-module/forms/export?form=<handle>. Control panel users only.
+     */
+    public function actionExport(string $form): Response
+    {
+        $this->requireLogin();
+        $this->requirePermission('accessCp');
+
+        $def = Craft::$app->getConfig()->getConfigFromFile('forms')[$form] ?? null;
+        if (!$def || empty($def['store'])) {
+            throw new BadRequestHttpException("Unknown form: {$form}");
+        }
+
+        $labels = [];
+        foreach ($def['fields'] as $name => $field) {
+            if (($field['summary'] ?? true) !== false) {
+                $labels[] = $field['label'] ?? $name;
+            }
+        }
+
+        $entries = Entry::find()
+            ->section($def['store'])
+            ->formName($def['name'] ?? '')
+            ->status(null)
+            ->orderBy(['elements.dateCreated' => SORT_ASC])
+            ->all();
+
+        // Semicolons and a BOM, so German Excel opens the file without an import dialog.
+        $csv = fopen('php://temp', 'r+');
+        fwrite($csv, "\xEF\xBB\xBF");
+        fputcsv($csv, ['Eingegangen', ...$labels], ';', '"', '');
+
+        foreach ($entries as $entry) {
+            $row = $this->parseSummary((string)$entry->submissionData, $labels);
+            $cells = [$entry->dateCreated->format('d.m.Y H:i')];
+            foreach ($labels as $label) {
+                $cell = $row[$label] ?? '';
+                // A leading =, +, -, or @ would run as a formula in a spreadsheet.
+                $cells[] = preg_match('/^[=+\-@]/', $cell) ? "'" . $cell : $cell;
+            }
+            fputcsv($csv, $cells, ';', '"', '');
+        }
+
+        rewind($csv);
+
+        return $this->response->sendContentAsFile(stream_get_contents($csv), $form . '.csv', ['mimeType' => 'text/csv']);
+    }
+
+    /**
+     * Reverses summarize(): "Label: value" lines back into label => value.
+     * A line that starts with no known label continues the previous value.
+     * shortcut: reads the stored text block, move to one field per column once
+     * a form needs sums or filters in the control panel.
+     */
+    private function parseSummary(string $summary, array $labels): array
+    {
+        $row = [];
+        $current = null;
+
+        foreach (explode("\n", $summary) as $line) {
+            foreach ($labels as $label) {
+                if (!isset($row[$label]) && str_starts_with($line, $label . ': ')) {
+                    $current = $label;
+                    $row[$label] = substr($line, strlen($label) + 2);
+                    continue 2;
+                }
+            }
+
+            if ($current !== null) {
+                $row[$current] .= "\n" . $line;
+            }
+        }
+
+        return $row;
+    }
+
     private function collectAndValidate(array $def, $request): array
     {
         $values = [];
@@ -102,6 +179,11 @@ class FormsController extends Controller
 
             if (!$isEmpty && ($field['type'] ?? null) === 'date' && !$this->parseDate($value)) {
                 $errors[$name] = 'Bitte gib ein gültiges Datum an.';
+                continue;
+            }
+
+            if (!$isEmpty && ($field['type'] ?? null) === 'number' && (!is_numeric($value) || (float)$value < ($field['min'] ?? -INF))) {
+                $errors[$name] = $field['invalidMessage'] ?? 'Bitte gib eine gültige Zahl an.';
                 continue;
             }
 

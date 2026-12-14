@@ -1,0 +1,135 @@
+{#
+ # Absichtserklärung für die Mitgliederwerkstatt, definiert in config/forms.php
+ # unter "membership". Enthält den Beitragsrechner (src/scripts/contributionCalculator.js),
+ # dessen Eingaben kein name-Attribut haben und deshalb nie gesendet werden.
+ #}
+{% import '_partials/forms/_macros.twig' as f %}
+
+{% set errors = formErrors ?? {} %}
+{% set values = formValues ?? {} %}
+{% set success = craft.app.session.getFlash('formSuccess') %}
+{% set join = 'Ich möchte mitmachen' %}
+
+{# The anchor is the target of the page's "Mitglied werden" button, and where the
+ # browser lands after submitting, so the result is in view on a long page. #}
+<div id="mitmachen" class="scroll-mt-24 bg-white rounded-lg text-navy p-6 md:p-10 xl:p-12">
+    {% if success %}
+        <div class="text-center py-8" data-aos="fade-up">
+            <h3 class="text-pink">Angekommen</h3>
+            <p class="text-lg md:text-xl max-w-2xl mx-auto">{{ success }}</p>
+        </div>
+    {% else %}
+        <p class="text-lg md:text-xl mb-8">
+            Sag uns unverbindlich, ob und mit welchem Beitrag du ab Februar 2027 dabei bist.
+            In der zweiten Januarhälfte melden wir uns wegen der Formalitäten.
+        </p>
+
+        {% if errors|length %}
+            <div class="rounded-lg border-2 border-pink text-pink text-base md:text-lg px-4 py-3 mb-8">
+                Bitte überprüfe die markierten Felder.
+            </div>
+        {% endif %}
+
+        <form method="post" action="#mitmachen" accept-charset="UTF-8" class="space-y-10">
+            {{ csrfInput() }}
+            {{ actionInput('site-module/forms/submit') }}
+            {{ hiddenInput('form', 'membership') }}
+            {{ redirectInput(craft.app.request.getPathInfo() ~ '#mitmachen') }}
+
+            {# Honeypot - hidden from humans, catches bots. #}
+            <div class="hidden" aria-hidden="true">
+                <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            {% set divided = 'space-y-6 border-t-2 border-navy/10 pt-10' %}
+            {% set legend = 'float-left w-full font-bold text-navy text-xl md:text-2xl mb-6' %}
+
+            <fieldset class="space-y-6">
+                <legend class="{{ legend }}"><span class="text-pink">1.</span> Deine Daten</legend>
+                <div class="grid md:grid-cols-2 gap-6 clear-left">
+                    {{ f.input('firstName', 'Vorname', errors, values, { required: true, autocomplete: 'given-name' }) }}
+                    {{ f.input('lastName', 'Name', errors, values, { required: true, autocomplete: 'family-name' }) }}
+                    {{ f.input('email', 'E-Mail', errors, values, { type: 'email', required: true, wrapper: 'md:col-span-2' }) }}
+                </div>
+            </fieldset>
+
+            <fieldset class="{{ divided }}">
+                <legend class="{{ legend }}"><span class="text-pink">2.</span> Bist du dabei?</legend>
+                <div class="clear-left">
+                    {{ f.radios('intent', 'Bist du dabei?', {
+                        (join): 'Ich möchte mitmachen',
+                        'Ich muss noch überlegen': 'Ich muss noch überlegen'
+                    }, errors, values, { required: true, hideLabel: true, toggles: { (join): 'membership-contribution' } }) }}
+                </div>
+            </fieldset>
+
+            {# Only shown, enabled, and submitted while "Ich möchte mitmachen" is selected. #}
+            <fieldset id="membership-contribution" class="{{ divided }}" {{ (values.intent ?? '') == join ? '' : 'hidden disabled' }}>
+                <legend class="{{ legend }}"><span class="text-pink">3.</span> Dein Beitrag</legend>
+                <p class="clear-left text-base md:text-lg text-navy/80">
+                    Der Betrag gilt für den Rhythmus, den du wählst.
+                </p>
+
+                <div data-contribution-calculator class="rounded-lg bg-navy/5">
+                    <p class="px-5 md:px-6 pt-5 md:pt-6 mb-4 font-bold text-base md:text-lg">Berechne jetzt deinen möglichen Beitrag</p>
+
+                    <div class="space-y-6 px-5 md:px-6 pb-5 md:pb-6">
+                        <p class="text-base md:text-lg text-navy/80">
+                            Nur zur Orientierung. Dein Einkommen wird nicht gespeichert.
+                        </p>
+
+                        <div class="md:max-w-xs">
+                            <label for="calculator-income" class="block font-bold text-navy text-base md:text-lg mb-2">
+                                Dein monatliches Netto in Euro
+                            </label>
+                            <input type="number" id="calculator-income" data-calculator-income min="0" step="50" inputmode="numeric" autocomplete="off"
+                                class="w-full rounded-lg border-2 border-navy/20 bg-white text-navy text-base md:text-lg px-4 py-3 focus:border-pink focus:outline-none transition-colors">
+                        </div>
+
+                        <div role="group" aria-label="Dein finanzieller Spielraum" class="grid md:grid-cols-3 gap-3">
+                            {% for level in [
+                                { rate: 0.01, percent: '1 %', title: 'Geringer Spielraum' },
+                                { rate: 0.015, percent: '1,5 %', title: 'Mittlerer Spielraum' },
+                                { rate: 0.025, percent: '2,5 %', title: 'Großer Spielraum' }
+                            ] %}
+                                <button type="button" data-calculator-rate="{{ level.rate }}" aria-pressed="{{ loop.index == 2 ? 'true' : 'false' }}"
+                                    class="rounded-lg border-2 border-navy/20 bg-white p-4 text-left text-base cursor-pointer transition-colors hover:border-pink focus:border-pink focus:outline-none aria-pressed:border-pink aria-pressed:bg-pink aria-pressed:text-white">
+                                    <span class="block font-bold md:text-lg">{{ level.title }}</span>
+                                    <span class="block">{{ level.percent }} vom Netto</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                        <div data-calculator-result hidden class="flex flex-wrap items-center justify-between gap-4" aria-live="polite">
+                            <p class="text-lg md:text-xl">
+                                Unser Vorschlag: <strong class="text-pink"><span data-calculator-amount></span> € im Monat</strong>
+                            </p>
+                            <button type="button" data-calculator-apply class="bg-navy hover:bg-mint text-white py-3 px-5 font-bold rounded-lg cursor-pointer transition-colors">
+                                Übernehmen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    {{ f.input('amount', 'Beitrag in Euro', errors, values, {
+                        type: 'number', required: true, min: 1, step: 1, autocomplete: 'off'
+                    }) }}
+                    {{ f.radios('interval', 'Rhythmus', {
+                        'monatlich': 'monatlich',
+                        'vierteljährlich': 'vierteljährlich',
+                        'jährlich': 'jährlich'
+                    }, errors, values, { required: true }) }}
+                </div>
+            </fieldset>
+
+            <div class="{{ divided }}">
+                {{ f.checkbox('privacy', 'Ich habe die <a href="/datenschutz" class="underline hover:text-pink">Datenschutzhinweise</a> gelesen und bin einverstanden.', errors, values, { required: true }) }}
+
+                <button type="submit" class="bg-pink hover:bg-mint text-white inline-block py-4 px-6 font-bold rounded-lg transition-colors">
+                    Absenden
+                </button>
+            </div>
+        </form>
+    {% endif %}
+</div>

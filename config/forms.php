@@ -10,11 +10,14 @@
  * Per form:
  *   name           Human readable name (used in mails and stored submissions)
  *   honeypot       Name of the hidden anti-spam field rendered in the form
- *   fields         Map of fieldName => [label, required, type] (type 'email' is validated)
+ *   fields         Map of fieldName => [label, required, type] (types 'email', 'date', and
+ *                  'number' with an optional 'min' are validated)
  *   store          Optional section handle to save each submission as an entry
  *   admin          recipients[], subject, template (Twig path) for the team mail
  *   customer       subject, template, emailField, nameField for the confirmation mail
  *   successMessage Flash message shown after a successful submission
+ *
+ * Stored submissions download as CSV from /actions/site-module/forms/export?form=<handle>.
  */
 
 return [
@@ -108,5 +111,43 @@ return [
             'nameField' => 'name',
         ],
         'successMessage' => 'Danke für deine Anfrage! Der angezeigte Preis ist eine unverbindliche Schätzung - wir prüfen deine Angaben (Adressen, Gebiete, Gewichte) und melden uns persönlich mit dem exakten Preis und dem weiteren Ablauf.',
+    ],
+
+    // Absichtserklärung für die Mitgliederwerkstatt. Wird nur gespeichert, ohne Mails:
+    // kein admin-Block und kein customer-Template.
+    'membership' => [
+        'name' => 'Mitgliederwerkstatt Absichtserklärung',
+        'honeypot' => 'website',
+        'fields' => [
+            'firstName' => ['label' => 'Vorname', 'required' => true],
+            'lastName' => ['label' => 'Name', 'required' => true],
+            'email' => ['label' => 'E-Mail', 'required' => true, 'type' => 'email'],
+            'intent' => [
+                'label' => 'Entscheidung',
+                'required' => true,
+                'requiredMessage' => 'Bitte wähle, ob du mitmachen möchtest.',
+                'options' => ['Ich möchte mitmachen', 'Ich muss noch überlegen'],
+            ],
+            // Nur erfasst und Pflicht, wenn die Person mitmachen möchte.
+            'amount' => [
+                'label' => 'Beitrag in Euro',
+                'required' => true,
+                'type' => 'number',
+                'min' => 1,
+                'invalidMessage' => 'Bitte gib einen Betrag von mindestens 1 Euro an.',
+                'dependsOn' => ['intent' => 'Ich möchte mitmachen'],
+            ],
+            'interval' => [
+                'label' => 'Rhythmus',
+                'required' => true,
+                'requiredMessage' => 'Bitte wähle, wie oft du beitragen möchtest.',
+                'options' => ['monatlich', 'vierteljährlich', 'jährlich'],
+                'dependsOn' => ['intent' => 'Ich möchte mitmachen'],
+            ],
+            'privacy' => ['label' => 'Datenschutz akzeptiert', 'required' => true, 'boolean' => true],
+        ],
+        'store' => 'submissions',
+        'customer' => ['emailField' => 'email', 'nameField' => 'lastName'],
+        'successMessage' => 'Danke für deine Rückmeldung! Wir haben deine Angaben gespeichert und melden uns in der zweiten Januarhälfte wegen der Formalitäten bei dir.',
     ],
 ];
