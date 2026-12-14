@@ -5,7 +5,7 @@
   "prefer-stable": true,
   "require": {
     "craftcms/ckeditor": "^5.10.0",
-    "craftcms/cms": "^5.12.5",
+    "craftcms/cms": "^5.12.6",
     "ether/seo": "^5.0.0",
     "nystudio107/craft-vite": "^5.0.2",
     "putyourlightson/craft-elements-panel": "3.0.1",
