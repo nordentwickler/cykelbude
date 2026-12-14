@@ -1,4 +1,4 @@
-dateModified: 1793792010
+dateModified: 1797245807
 elementSources:
   craft\elements\Entry:
     -
@@ -91,6 +91,15 @@ fs:
       path: '@webroot/transforms'
     type: craft\fs\Local
     url: /transforms/
+mcp:
+  authorizationRoute: /admin/mcp/auth
+  enabled: true
+  publicAllowDrafts: false
+  publicAllowInactive: false
+  publicAllowRevisions: false
+  publicEnabled: false
+  publicRoute: /mcp
+  route: /admin/mcp
 meta:
   __names__:
     0a7f3093-d14e-4af0-9a47-782474c30438: Videos # Videos
@@ -182,7 +191,7 @@ plugins:
     schemaVersion: 1.0.0
   mcp:
     edition: standard
-    enabled: true
+    enabled: false
     schemaVersion: 1.6.0
   seo:
     edition: standard
@@ -196,5 +205,5 @@ system:
   edition: pro
   live: true
   name: cykelbude
-  schemaVersion: 5.12.0.1
+  schemaVersion: 5.12.0.2
   timeZone: Europe/Berlin

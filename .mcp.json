@@ -5,7 +5,9 @@
             "args": [
                 "exec",
                 "php",
-                "vendor/stimmt/craft-mcp/bin/mcp-server"
+                "craft",
+                "mcp/serve",
+                "--user=1"
             ]
         }
     }
