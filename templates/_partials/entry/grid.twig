@@ -11,9 +11,11 @@
                 <div class="bg-white rounded text-navy space-y-4 md:space-y-8 p-6 md:p-10 xl:p-12"
                 data-aos="fade-up">
 
-                    {% if block.customIcon %}
+                    {# A relation field is truthy even when empty, so ask for the asset itself. #}
+                    {% set icon = block.customIcon.eagerly().one() %}
+                    {% if icon %}
                         <div class="bg-pink text-white aspect-square w-18 h-18 md:w-20 md:h-20 xl:w-24 xl:h-24 rounded-lg inline-flex items-center justify-center">
-                            {{ svg(block.customIcon.eagerly().one())|attr({ class: 'fill-current h-8 w-8 md:h-12 md:w-12 xl:h-16 xl:w-16' }) }}
+                            {{ svg(icon)|attr({ class: 'fill-current h-8 w-8 md:h-12 md:w-12 xl:h-16 xl:w-16' }) }}
                         </div>
 
                     {% endif %}
