@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const openMenu = () => {
         document.body.classList.add('overflow-hidden')
-        siteContent.classList.add('-translate-x-72', 'md:-translate-x-80', 'lg:-translate-x-96')
+        siteContent.classList.add('-translate-x-84', 'lg:-translate-x-96')
         nav.classList.remove('translate-x-full')
         nav.classList.add('translate-x-0')
         overlay.classList.remove('opacity-0', 'pointer-events-none')
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeMenu = () => {
         document.body.classList.remove('overflow-hidden')
-        siteContent.classList.remove('-translate-x-72', 'md:-translate-x-80', 'lg:-translate-x-96')
+        siteContent.classList.remove('-translate-x-84', 'lg:-translate-x-96')
         nav.classList.add('translate-x-full')
         nav.classList.remove('translate-x-0')
         overlay.classList.add('opacity-0', 'pointer-events-none')
