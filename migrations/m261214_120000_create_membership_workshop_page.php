@@ -14,7 +14,7 @@ use craft\elements\User;
  */
 class m261214_120000_create_membership_workshop_page extends Migration
 {
-    private const SLUG = 'mitgliederwerkstatt';
+    private const SLUG = 'zusammenschrauben';
 
     private const CROWDFUNDING_URL = 'https://www.goodcrowd.org/cykelbude-solidarische-fahrradkultur-in-rostock';
 
@@ -35,7 +35,7 @@ class m261214_120000_create_membership_workshop_page extends Migration
         $page->slug = self::SLUG;
         $page->enabled = false;
         $page->setFieldValues([
-            'headline' => 'Mitglieder[br]werkstatt',
+            'headline' => 'Cykelbude [br]Zusammenschrauben',
             'contentMatrix' => $this->blocks([
                 ['type' => 'text', 'fields' => [
                     'text' => '<p><strong>Du zahlst einen Beitrag, wir reparieren dein Rad.</strong> Im Februar 2027 eröffnet die Cykelbude eine Mitgliederwerkstatt in Rostock. Solidarisch und ohne versteckte Kosten.</p>'
