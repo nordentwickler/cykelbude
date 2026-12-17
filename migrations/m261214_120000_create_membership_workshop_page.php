@@ -10,14 +10,13 @@ use craft\elements\User;
 /**
  * Creates the landing page for the membership workshop ("Mitgliederwerkstatt")
  * as a disabled entry in "Seiten", so the team can review it, set the final
- * name, slug, and crowdfunding link in the control panel, and then enable it.
+ * name and slug in the control panel, and then enable it.
  */
 class m261214_120000_create_membership_workshop_page extends Migration
 {
     private const SLUG = 'mitgliederwerkstatt';
 
-    // Placeholder until the crowdfunding campaign has a URL.
-    private const CROWDFUNDING_URL = 'https://example.org/crowdfunding';
+    private const CROWDFUNDING_URL = 'https://www.goodcrowd.org/cykelbude-solidarische-fahrradkultur-in-rostock';
 
     public function safeUp(): bool
     {
@@ -94,6 +93,11 @@ class m261214_120000_create_membership_workshop_page extends Migration
                 ['type' => 'form', 'fields' => [
                     'headline' => 'Ich will dabei sein',
                     'formHandle' => 'membership',
+                ]],
+                ['type' => 'form', 'fields' => [
+                    'headline' => 'Ich will erstmal nur gucken',
+                    'simpleText' => 'Hier kannst du dich für unseren Newsletter anmelden.',
+                    'formHandle' => 'newsletter',
                 ]],
                 ['type' => 'accordion', 'fields' => [
                     'headline' => 'Häufige Fragen',
