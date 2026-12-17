@@ -1,0 +1,25 @@
+{#
+ # Matrix block "video": one MP4 file with the browser's own controls. It starts
+ # on click and has sound. The optional image shows until the video is started.
+ #}
+{% set video = entry.video.eagerly().one() %}
+
+{% if video %}
+    {% set poster = entry.image.eagerly().one() %}
+
+    <div class="container">
+        {% if entry.headline %}
+            <h2 class="mb-8">{{ entry.headline|nl2br }}</h2>
+        {% endif %}
+
+        {# Without a poster the browser needs the metadata to show the first frame. #}
+        {{ tag('video', {
+            controls: true,
+            playsinline: true,
+            preload: poster ? 'none' : 'metadata',
+            poster: poster ? poster.getUrl({ width: 1600, format: 'webp' }) : null,
+            class: 'w-full rounded-lg bg-navy',
+            html: tag('source', { src: video.url, type: video.mimeType })
+        }) }}
+    </div>
+{% endif %}

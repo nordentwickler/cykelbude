@@ -1,0 +1,77 @@
+allowLineBreaksInTitles: false
+color: null
+description: null
+fieldLayouts:
+  8aa9d2c4-5849-4c4d-a89e-3d957b76e7a4:
+    cardThumbAlignment: end
+    tabs:
+      -
+        elementCondition: null
+        elements:
+          -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: ff163dd2-2671-4a9c-bead-517148786a6d # Überschrift
+            handle: null
+            instructions: null
+            label: null
+            oldFieldUid: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: dcfa3906-33b7-4ef2-a9c3-59c199e44bb6
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: 78f8041d-6436-46c7-b344-6b411bf8e249 # Video
+            handle: null
+            instructions: MP4-Datei.
+            label: null
+            oldFieldUid: null
+            required: true
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 81922cf2-2b4f-4efa-8713-799334819c37
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: 30e962cd-8f19-4011-a569-2e6cb25791e8 # Bild
+            handle: null
+            instructions: 'Optional. Wird gezeigt, bis das Video gestartet wird.'
+            label: Vorschaubild
+            oldFieldUid: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 3f9332c3-d7a5-4496-8d9b-abc8b32f6dac
+            userCondition: null
+            warning: null
+            width: 100
+        name: Inhalt
+        uid: cac54e94-8547-494f-b8d5-d0f5f840c5ca
+        userCondition: null
+    thumbFieldKey: null
+handle: video
+hasTitleField: false
+icon: video
+name: Video
+showSlugField: false
+showStatusField: false
+slugTranslationKeyFormat: null
+slugTranslationMethod: site
+titleFormat: null
+titleTranslationKeyFormat: null
+titleTranslationMethod: site
+uiLabelFormat: '{title}'

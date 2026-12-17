@@ -68,6 +68,14 @@ settings:
       __assoc__:
         -
           - uid
+          - 6be732eb-cc95-496b-b40a-8b4c00c0bf17 # Video
+        -
+          - group
+          - Medien
+    -
+      __assoc__:
+        -
+          - uid
           - c2450464-e6c0-4703-b4bb-d00469e3b84f # Preisrechner
         -
           - group
@@ -85,6 +93,8 @@ settings:
   propagationMethod: all
   showCardsInGrid: false
   viewMode: blocks
+tip: null
 translationKeyFormat: null
 translationMethod: site
 type: craft\fields\Matrix
+warning: null

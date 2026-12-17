@@ -1,4 +1,4 @@
-dateModified: 1797245807
+dateModified: 1797508515
 elementSources:
   craft\elements\Entry:
     -
@@ -112,6 +112,7 @@ meta:
     5ccb0af0-c1fc-408d-951d-9282310c502f: Logos # Logos
     5e9f085e-8657-460a-82a3-5a053dfac7c7: Buttons # Buttons
     5fd09dab-aaa5-4f04-85c7-4e2fd38fe3b6: Text # Text
+    6be732eb-cc95-496b-b40a-8b4c00c0bf17: Video # Video
     7a32e306-10bc-40fd-a760-ebb972201edb: Bilder # Bilder
     7f38d71f-d230-47e4-969f-53b1d05752db: Text # Text
     8b1e0660-142d-4b77-97a5-81f23eb3654f: Call2Action # Call2Action
